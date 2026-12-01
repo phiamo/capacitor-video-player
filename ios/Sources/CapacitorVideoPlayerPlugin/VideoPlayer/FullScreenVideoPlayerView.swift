@@ -244,6 +244,7 @@ open class FullScreenVideoPlayerView: UIView {
 
         self.isPlaying = false
         super.init(frame: .zero)
+        self.applyPictureInPicturePlaybackSettings()
 
         // attach the DRM session (if any) before any `AVPlayerItem` is built from
         // `videoAsset` — `initializeAsync()` below is the first place one gets created.
@@ -2340,6 +2341,14 @@ open class FullScreenVideoPlayerView: UIView {
         }
     }
     
+    /// iPhone Home / app-switch PiP needs `canStartPictureInPictureAutomaticallyFromInline`
+    /// in addition to `allowsPictureInPicturePlayback`.
+    private func applyPictureInPicturePlaybackSettings() {
+        let enable = isPIPModeAvailable && self._pipEnabled
+        self.videoPlayer.allowsPictureInPicturePlayback = enable
+        self.videoPlayer.canStartPictureInPictureAutomaticallyFromInline = enable
+    }
+
     private func setupPlayer() {
         // Audio session is configured at present completion and before first play — not here.
         // Optimize audio processing to prevent HALC overload
@@ -2361,10 +2370,7 @@ open class FullScreenVideoPlayerView: UIView {
         self.videoPlayer.modalPresentationStyle = .fullScreen
         self.videoPlayer.isModalInPresentation = false
         self.videoPlayer.entersFullScreenWhenPlaybackBegins = false
-        self.videoPlayer.allowsPictureInPicturePlayback = false
-        if isPIPModeAvailable && self._pipEnabled {
-            self.videoPlayer.allowsPictureInPicturePlayback = true
-        }
+        self.applyPictureInPicturePlaybackSettings()
 
         self._isLoaded.updateValue(false, forKey: self._videoId)
         self.reattachPlaybackObservers()

@@ -113,7 +113,7 @@ public class CapacitorVideoPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
 
     override public func load() {
         self.addObserversToNotificationCenter()
-        isPIPModeAvailable = true
+        isPIPModeAvailable = AVPictureInPictureController.isPictureInPictureSupported()
     }
     deinit {
         Self.logger.debug("CapacitorVideoPlayerPlugin deinit called")
@@ -270,7 +270,7 @@ public class CapacitorVideoPlayerPlugin: CAPPlugin, CAPBridgedPlugin {
         self.loopOnEnd = loopOnEnd
         self.pipEnabled = pipEnabled
         self.headers = headers
-        if !self.pipEnabled {isPIPModeAvailable = false}
+        isPIPModeAvailable = pipEnabled && AVPictureInPictureController.isPictureInPictureSupported()
         self.backModeEnabled = bkModeEnabled
         self.showControls = shControls
         self.displayMode = disMode

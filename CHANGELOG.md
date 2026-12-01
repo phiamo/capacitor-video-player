@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## [8.4.5] - 2026-12-01
+
+### Fixed
+- **iOS:** Picture-in-Picture on iPhone starts automatically on Home / app-switch when `pipEnabled` is true (`canStartPictureInPictureAutomaticallyFromInline`). Availability now follows `AVPictureInPictureController.isPictureInPictureSupported()` instead of a hard-coded flag.
+
 ## [8.4.4] - 2026-11-24
 
 ### Changed
