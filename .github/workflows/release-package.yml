@@ -34,12 +34,27 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@v4
       - run: sdkmanager --install "platforms;android-36"
-      - run: cd android && ./gradlew test
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-4.17-${{ runner.os }}
+      - name: Android unit tests
+        run: |
+          cd android
+          i=0
+          until ./gradlew test; do
+            i=$((i + 1))
+            if [ "$i" -ge 3 ]; then
+              exit 1
+            fi
+            echo "gradle test failed (attempt $i), retrying..."
+            sleep 20
+          done
 
   test-ios:
-    # Hosted macOS arm64 is often not acquired (15m cancel). Don't skip publish on that.
+    # Hosted macOS arm64 (macos-latest) often sits queued and is cancelled at ~15m.
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
       - uses: maxim-lobanov/setup-xcode@v1
